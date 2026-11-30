@@ -44,11 +44,29 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'known_chords' => 'array',
+        'can_manage_users' => 'boolean',
+        'can_manage_songs' => 'boolean',
+        'can_transpose_songs' => 'boolean',
     ];
 
     public function isSuperAdmin(): bool
     {
         return $this->isSuperAdmin == 1;
+    }
+
+    public function canManageUsers(): bool
+    {
+        return $this->isSuperAdmin() || $this->can_manage_users;
+    }
+
+    public function canManageSongs(): bool
+    {
+        return $this->isSuperAdmin() || $this->can_manage_songs;
+    }
+
+    public function canTransposeSongs(): bool
+    {
+        return $this->isSuperAdmin() || $this->can_transpose_songs;
     }
 
     public function transpositionSongs(): BelongsToMany

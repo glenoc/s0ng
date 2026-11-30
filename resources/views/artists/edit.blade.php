@@ -20,11 +20,13 @@
             </div>
             <button type="submit" class="btn btn-primary">{{ __('ui.save') }}</button>
         </form>
-        <form class="mt-2" action="{{ route('artist.destroy', $artist->id) }}">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="btn btn-outline-danger">{{ __('ui.delete') }}</button>
-        </form>
+        @can('isSuperAdmin')
+            <form class="mt-2" action="{{ route('artist.destroy', $artist->id) }}">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-outline-danger">{{ __('ui.delete') }}</button>
+            </form>
+        @endcan
     </div>
 </div>
 @endsection

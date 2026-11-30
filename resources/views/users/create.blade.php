@@ -20,7 +20,7 @@
             </div>
             <div class="mb-3">
                 <label for="password" class="form-label">{{ __('ui.password') }}</label>
-                <input id="password" type="password" name="password"
+                <input id="password" type="password" name="password" required
                     @class(['form-control', 'is-invalid' => $errors->has('password')])
                     @if ($errors->has('password')) aria-invalid="true" aria-describedby="password-error" @endif
                     autocomplete="new-password">
@@ -32,6 +32,7 @@
                 <label for="password-confirm" class="form-label">{{ __('ui.confirm_password') }}</label>
                 <input id="password-confirm" type="password" class="form-control" name="password_confirmation" autocomplete="new-password">
             </div>
+            @include('users._permissions')
             <button type="submit" class="btn btn-primary" id="create-user-btn">{{ __('ui.create') }}</button>
         </form>
     </div>

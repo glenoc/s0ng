@@ -13,6 +13,8 @@ class SongController extends Controller
     public function __construct()
     {
         $this->middleware('auth')->only(['create', 'store', 'edit', 'update', 'destroy']);
+        $this->middleware('can:manage-songs')->only(['create', 'store', 'edit', 'update']);
+        $this->middleware('can:isSuperAdmin')->only('destroy');
     }
     //
     public function index(){
@@ -34,7 +36,13 @@ class SongController extends Controller
 
     public function printAll()
     {
-        return view('song.print', ['songs' => Song::with('artist')->orderBy('name')->get()]);
+        $songs = Song::with('artist')->orderBy('name')->get();
+        $transpositions = DB::table('song_transpositions')
+            ->where('user_id', Auth::id())
+            ->get()
+            ->keyBy('song_id');
+
+        return view('song.print', ['songs' => $songs, 'transpositions' => $transpositions]);
     }
 
     public function search(Request $request){

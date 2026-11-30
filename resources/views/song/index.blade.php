@@ -14,7 +14,7 @@ ul {
         <span class="h2 card-title">{{ __('ui.songs') }}</span>
         <div class="d-flex flex-wrap gap-2">
             @can('isSuperAdmin') <a class="btn btn-outline-secondary" href="{{ route('admin.songs.print') }}">{{ __('ui.print_all_songs') }}</a> @endcan
-            @auth <a class="btn btn-outline-success" href="{{Route('song.create')}}">{{ __('ui.create_song') }}</a> @endauth
+            @can('manage-songs') <a class="btn btn-outline-success" href="{{Route('song.create')}}">{{ __('ui.create_song') }}</a> @endcan
         </div>
     </div>
     <div class="card-body">

@@ -7,6 +7,7 @@ use App\Models\Song;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
@@ -14,7 +15,8 @@ class UserController extends Controller
     public function __construct()
     {
         $this->middleware('auth')->except('superAdminSetup');
-        $this->middleware('can:isSuperAdmin')->only(['index',  'create', 'store', 'destroy']);
+        $this->middleware('can:manage-users')->only(['index', 'create', 'store']);
+        $this->middleware('can:isSuperAdmin')->only('destroy');
     }
 
     function superAdminSetup(){
@@ -31,15 +33,16 @@ class UserController extends Controller
     }
 
     function index(){
-        if (Auth::user()->isSuperAdmin()){
-            $users = User::all();
-        }else{
-            $users = User::where('super_admin', 0)->get();
-        }
+        $users = User::query()
+            ->when(!Auth::user()->isSuperAdmin(), fn ($query) => $query->where('isSuperAdmin', false))
+            ->orderBy('username')
+            ->get();
         return view('users.index')->with(['users' => $users]);
     }
 
     function show(User $user){
+        Gate::authorize('manage-user', $user);
+
         return $user;
     }
 
@@ -50,16 +53,21 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $rules = [
             'username' => 'required|string|max:191|unique:users',
-            'userLevel' => 'sometimes|integer|between:1,3',
-            'password' => 'sometimes|nullable|string|min:6|confirmed']);
+            'password' => 'required|string|min:6|confirmed',
+        ];
+        if ($request->user()->isSuperAdmin()) {
+            $rules += $this->permissionRules();
+        }
+        $validated = $request->validate($rules);
 
         $user = new User();
         $user->name = $request->username;
         $user->username = $request->username;
         $user->email = $request->username;
-        $user->password = Hash::make($request->password);
+        $user->password = Hash::make($validated['password']);
+        $this->assignPermissions($user, $request);
         $user->save();
 
         return redirect()->route('users.index')->with('notificationSuccess', __('ui.user_created'));
@@ -68,6 +76,8 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
+        Gate::authorize('manage-user', $user);
+
         $isMe = (Auth::user()->id == $user->id);
         $songNotation = $isMe
             ? Song::select('text')->get()->map(fn ($song) => $song->chordNotation())->all()
@@ -77,21 +87,47 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
-        $request->validate([
+        Gate::authorize('manage-user', $user);
+
+        $rules = [
             'username' => 'required|string|max:191|unique:users,username,' . $user->id,
-            'userLevel' => 'sometimes|integer|between:1,3',
             'password' => 'sometimes|nullable|string|min:6|confirmed',
-        ]);
+        ];
+        if ($request->user()->isSuperAdmin()) {
+            $rules += $this->permissionRules();
+        }
+        $validated = $request->validate($rules);
 
         $user->name = $request->username;
         $user->username = $request->username;
         $user->email = $request->username;
-        if (isset($request->password)) {
-            $user->password = Hash::make($request->password);
+        if (!empty($validated['password'])) {
+            $user->password = Hash::make($validated['password']);
         }
+        $this->assignPermissions($user, $request);
         $user->save();
 
-        return redirect()->route('home');
+        return redirect($user->is($request->user()) ? route('home') : route('users.index'));
+    }
+
+    private function permissionRules(): array
+    {
+        return [
+            'can_manage_users' => 'sometimes|boolean',
+            'can_manage_songs' => 'sometimes|boolean',
+            'can_transpose_songs' => 'sometimes|boolean',
+        ];
+    }
+
+    private function assignPermissions(User $user, Request $request): void
+    {
+        if (!$request->user()->isSuperAdmin()) {
+            return;
+        }
+
+        foreach (array_keys($this->permissionRules()) as $permission) {
+            $user->{$permission} = $request->boolean($permission);
+        }
     }
 
     public function updateChords(Request $request)

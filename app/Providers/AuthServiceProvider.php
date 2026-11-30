@@ -29,6 +29,14 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('isSuperAdmin', function(User $user){
             return $user->isSuperAdmin();
         });
+        Gate::define('manage-users', fn (User $user) => $user->canManageUsers());
+        Gate::define('manage-songs', fn (User $user) => $user->canManageSongs());
+        Gate::define('transpose-songs', fn (User $user) => $user->canTransposeSongs());
+        Gate::define('manage-user', function (User $actor, User $target) {
+            return $actor->isSuperAdmin()
+                || $actor->id === $target->id
+                || ($actor->canManageUsers() && !$target->isSuperAdmin());
+        });
         //
     }
 }
