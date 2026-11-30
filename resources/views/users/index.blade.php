@@ -4,7 +4,7 @@
 <div class="card mt-2">
     <div class="card-header d-flex justify-content-between align-items-center gap-2">
         <h1 class="h2 card-title mb-0">{{ __('ui.users') }}</h1>
-        @can('isSuperAdmin')
+        @can('manage-users')
             <a class="btn btn-outline-success" href="{{ route('users.create') }}">{{ __('ui.create') }}</a>
         @endcan
     </div>
@@ -18,7 +18,7 @@
                             <span class="badge rounded-pill text-bg-secondary">#{{ $user->id }}</span>
                         @endcan
                     </span>
-                    @can('isSuperAdmin')
+                    @can('manage-user', $user)
                         <a class="btn btn-outline-secondary" href="{{ route('users.edit', $user->id) }}">{{ __('ui.edit') }}</a>
                     @endcan
                 </li>

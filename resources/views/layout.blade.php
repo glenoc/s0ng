@@ -76,6 +76,9 @@
                             {{ __('ui.share') }}
                         </button>
                         @auth
+                            @can('manage-users')
+                                <a class="btn song-auth-button" href="{{ route('users.index') }}">{{ __('ui.users') }}</a>
+                            @endcan
                             <a class="btn song-auth-button" href="{{ route('users.edit', auth()->user()) }}">{{ __('ui.my_profile') }}</a>
                             <a class="btn song-auth-button" href="{{ route('logout') }}">{{ __('ui.log_out') }}</a>
                         @else

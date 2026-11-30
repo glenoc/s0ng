@@ -12,9 +12,9 @@
 <div class="card mt-2">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <h1 class="h2 card-title mb-0">{{ $artist->name }}</h1>
-        @auth
+        @can('manage-songs')
             <a class="btn btn-outline-secondary" href="{{ route('artist.edit', $artist->id) }}">{{ __('ui.edit') }}</a>
-        @endauth
+        @endcan
     </div>
     <div class="card-body">
         <h2 class="h5">{{ __('ui.songs') }}</h2>

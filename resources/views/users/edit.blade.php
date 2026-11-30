@@ -41,13 +41,16 @@
                     <input id="password-confirm" type="password" class="form-control" name="password_confirmation" autocomplete="new-password">
                 </div>
             </div>
+            @include('users._permissions')
             <div class="d-flex flex-wrap gap-2">
                 <button type="submit" class="btn btn-primary" id="save-user-btn">{{ __('ui.save') }}</button>
-                @if (!$isMe)
-                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
-                        {{ __('ui.delete') }}
-                    </button>
-                @endif
+                @can('isSuperAdmin')
+                    @if (!$isMe)
+                        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                            {{ __('ui.delete') }}
+                        </button>
+                    @endif
+                @endcan
             </div>
         </form>
         @if ($isMe)
@@ -81,27 +84,29 @@
     </div>
 </div>
 
-@if (!$isMe)
-    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title fs-5" id="deleteModalTitle">{{ __('ui.warning') }}</h2>
-                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" aria-label="{{ __('ui.close') }}">&times;</button>
-                </div>
-                <div class="modal-body">
-                    <p class="mb-0">{!! __('ui.confirm_delete_user', ['username' => e($user->username)]) !!}</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('ui.close') }}</button>
-                    <form method="POST" action="{{ route('users.destroy', $user) }}">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger">{{ __('ui.delete') }}</button>
-                    </form>
+@can('isSuperAdmin')
+    @if (!$isMe)
+        <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="deleteModalTitle">{{ __('ui.warning') }}</h2>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" aria-label="{{ __('ui.close') }}">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-0">{!! __('ui.confirm_delete_user', ['username' => e($user->username)]) !!}</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('ui.close') }}</button>
+                        <form method="POST" action="{{ route('users.destroy', $user) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger">{{ __('ui.delete') }}</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-@endif
+    @endif
+@endcan
 @endsection

@@ -8,6 +8,13 @@ use Illuminate\Support\Facades\Auth;
 
 class ArtistController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('auth')->only(['create', 'store', 'edit', 'update', 'destroy']);
+        $this->middleware('can:manage-songs')->only(['create', 'store', 'edit', 'update']);
+        $this->middleware('can:isSuperAdmin')->only('destroy');
+    }
+
     /**
     * Display a listing of the resource.
     *
