@@ -71,6 +71,8 @@ Route::prefix('admin/categories')->name('admin.categories.')->middleware(['auth'
 
 Route::resource('users', UserController::class);
 Route::put('profile/chords', [UserController::class, 'updateChords'])->name('profile.chords.update')->middleware('auth');
+Route::post('profile/category-badges', [UserController::class, 'toggleCategoryBadges'])
+    ->name('profile.category-badges.toggle')->middleware('auth');
 
 Route::get('superAdmin', [UserController::class, 'superAdminSetup']);
 

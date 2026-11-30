@@ -88,6 +88,14 @@
                                 <button id="guest-chords-toggle" class="dropdown-item" type="button" aria-pressed="false"
                                     data-on="{{ __('ui.guest_chords_on') }}" data-off="{{ __('ui.guest_chords_off') }}"
                                     hidden>{{ __('ui.guest_chords_off') }}</button>
+                                @auth
+                                    <form method="POST" action="{{ route('profile.category-badges.toggle') }}">
+                                        @csrf
+                                        <button class="dropdown-item" type="submit">
+                                            {{ auth()->user()->show_category_badges ? __('ui.hide_category_badges') : __('ui.show_category_badges') }}
+                                        </button>
+                                    </form>
+                                @endauth
                                 @can('manage-songs')
                                     <form method="POST" action="{{ route('admin.categories.toggle-seasonal-visibility') }}">
                                         @csrf
