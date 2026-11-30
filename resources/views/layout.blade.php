@@ -29,7 +29,7 @@
         @yield('style')
     </head>
     <body data-theme="normal">
-        <nav class="navbar navbar-expand-lg navbar-dark song-navbar">
+        <nav class="navbar navbar-expand-xl navbar-dark song-navbar">
             <div class="container">
                 <a class="navbar-brand song-brand" href="{{ route('home') }}">
                     <span class="song-brand-mark" aria-hidden="true">♪</span>
@@ -39,7 +39,7 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="songNavbar">
-                    <ul class="navbar-nav me-lg-auto mb-3 mb-lg-0">
+                    <ul class="navbar-nav me-xl-3 mb-3 mb-xl-0">
                         <li class="nav-item">
                             <a @class(['nav-link', 'active' => request()->routeIs('song.*')]) href="{{ route('song.index') }}">{{ __('ui.songs') }}</a>
                         </li>
@@ -63,38 +63,56 @@
                         <button class="btn song-search-button" type="submit">{{ __('ui.search') }}</button>
                     </form>
                     <div class="song-nav-actions">
-                        <label class="visually-hidden" for="theme-select">{{ __('ui.select_theme') }}</label>
-                        <select id="theme-select" class="form-select song-theme-select" aria-label="{{ __('ui.select_theme') }}" data-christmas="{{ __('ui.christmas') }}" data-christmas-season="{{ __('ui.christmas_season') }}">
-                            <option value="normal">{{ __('ui.normal') }}</option>
-                            <option value="dark">{{ __('ui.dark') }}</option>
-                            <option value="christmas" disabled>{{ __('ui.christmas_season') }}</option>
-                        </select>
-                        <button id="snow-toggle" class="btn btn-snow-toggle" type="button" aria-pressed="false" data-snow-on="{{ __('ui.snow_on') }}" data-snow-off="{{ __('ui.snow_off') }}" data-snow-season="{{ __('ui.snow_season') }}" hidden>
-                            {{ __('ui.snow_off') }}
-                        </button>
-                        <button id="share-qr-toggle" class="btn song-auth-button" type="button" data-bs-toggle="modal" data-bs-target="#share-qr-modal" aria-label="{{ __('ui.share_qr') }}" hidden>
-                            <svg class="d-inline-block align-middle" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm10-2h3v3h-3v-3zm5 0h3v5h-3v-5zm-5 5h3v3h-3v-3zm5 2h3v1h-3v-1z"/>
-                            </svg>
-                            {{ __('ui.share') }}
-                        </button>
-                        @can('manage-songs')
-                            <form method="POST" action="{{ route('admin.categories.toggle-seasonal-visibility') }}">
-                                @csrf
-                                <button class="btn song-auth-button" type="submit">
-                                    {{ session('show_inactive_categories') ? __('ui.hide_inactive_categories') : __('ui.show_inactive_categories') }}
+                        <div class="dropdown">
+                            <button class="btn song-auth-button dropdown-toggle" type="button" id="song-settings-menu"
+                                data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                {{ __('ui.settings') }}
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end song-nav-dropdown-menu" aria-labelledby="song-settings-menu">
+                                <div class="px-3 py-2">
+                                    <label class="form-label mb-1 text-white" for="theme-select">{{ __('ui.select_theme') }}</label>
+                                    <select id="theme-select" class="form-select song-theme-select" aria-label="{{ __('ui.select_theme') }}" data-christmas="{{ __('ui.christmas') }}" data-christmas-season="{{ __('ui.christmas_season') }}">
+                                        <option value="normal">{{ __('ui.normal') }}</option>
+                                        <option value="dark">{{ __('ui.dark') }}</option>
+                                        <option value="christmas" disabled>{{ __('ui.christmas_season') }}</option>
+                                    </select>
+                                </div>
+                                <div class="dropdown-divider"></div>
+                                <button id="snow-toggle" class="dropdown-item btn-snow-toggle" type="button" aria-pressed="false"
+                                    data-snow-on="{{ __('ui.snow_on') }}" data-snow-off="{{ __('ui.snow_off') }}"
+                                    data-snow-season="{{ __('ui.snow_season') }}" hidden>{{ __('ui.snow_off') }}</button>
+                                <button id="share-qr-toggle" class="dropdown-item" type="button"
+                                    data-bs-toggle="modal" data-bs-target="#share-qr-modal" aria-label="{{ __('ui.share_qr') }}" hidden>
+                                    {{ __('ui.share') }}
                                 </button>
-                            </form>
-                        @endcan
+                                <button id="guest-chords-toggle" class="dropdown-item" type="button" aria-pressed="false"
+                                    data-on="{{ __('ui.guest_chords_on') }}" data-off="{{ __('ui.guest_chords_off') }}"
+                                    hidden>{{ __('ui.guest_chords_off') }}</button>
+                                @can('manage-songs')
+                                    <form method="POST" action="{{ route('admin.categories.toggle-seasonal-visibility') }}">
+                                        @csrf
+                                        <button class="dropdown-item" type="submit">
+                                            {{ session('show_inactive_categories') ? __('ui.hide_inactive_categories') : __('ui.show_inactive_categories') }}
+                                        </button>
+                                    </form>
+                                @endcan
+                            </div>
+                        </div>
                         @auth
-                            @can('manage-users')
-                                <a class="btn song-auth-button" href="{{ route('users.index') }}">{{ __('ui.users') }}</a>
-                            @endcan
-                            <a class="btn song-auth-button" href="{{ route('users.edit', auth()->user()) }}">{{ __('ui.my_profile') }}</a>
-                            <a class="btn song-auth-button" href="{{ route('logout') }}">{{ __('ui.log_out') }}</a>
+                            <div class="dropdown">
+                                <button class="btn song-auth-button dropdown-toggle" type="button" id="song-account-menu"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                    {{ __('ui.account') }}
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end song-nav-dropdown-menu" aria-labelledby="song-account-menu">
+                                    @can('manage-users')
+                                        <a class="dropdown-item" href="{{ route('users.index') }}">{{ __('ui.users') }}</a>
+                                    @endcan
+                                    <a class="dropdown-item" href="{{ route('users.edit', auth()->user()) }}">{{ __('ui.my_profile') }}</a>
+                                    <a class="dropdown-item" href="{{ route('logout') }}">{{ __('ui.log_out') }}</a>
+                                </div>
+                            </div>
                         @else
-                            <button id="guest-chords-toggle" class="btn song-auth-button" type="button" aria-pressed="false"
-                                data-on="{{ __('ui.guest_chords_on') }}" data-off="{{ __('ui.guest_chords_off') }}" hidden>{{ __('ui.guest_chords_off') }}</button>
                             <a class="btn song-auth-button" href="{{ route('login') }}">{{ __('ui.log_in') }}</a>
                         @endauth
                     </div>
