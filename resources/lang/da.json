@@ -75,6 +75,7 @@
     "ui.no_date_limit": "Ingen begrænsning",
     "ui.category_not_currently_visible": "uden for perioden",
     "ui.assign_songs_to_category": "Vælg sange til kategorien",
+    "ui.manage_category_songs": "Vælg sange",
     "ui.category_songs_help": "Sæt flueben ved de sange, der skal være i kategorien. Fjern flueben for at fjerne dem.",
     "ui.category_songs_updated": "Sangene i kategorien er opdateret.",
     "ui.no_songs_to_assign": "Der er ingen sange at vælge.",
