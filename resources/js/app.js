@@ -5,6 +5,34 @@ import { assessPlayability, extractChords, findCapo, formatCapoLine, transposeCh
 import { guitarDiagramStart, guitarVoicing } from './guitar-chords.mjs';
 
 document.addEventListener('DOMContentLoaded', function () {
+    const categorySongForm = document.getElementById('category-song-form');
+    if (categorySongForm) {
+        const tools = document.getElementById('category-song-tools');
+        const filter = document.getElementById('category-song-filter');
+        const songOptions = Array.from(categorySongForm.querySelectorAll('[data-category-song-option]'));
+        const setVisibleSelection = function (selected) {
+            songOptions.forEach(function (option) {
+                if (!option.hidden) {
+                    option.querySelector('input[type="checkbox"]').checked = selected;
+                }
+            });
+        };
+
+        tools.hidden = false;
+        filter.addEventListener('input', function () {
+            const search = filter.value.trim().toLocaleLowerCase();
+            songOptions.forEach(function (option) {
+                option.hidden = !option.dataset.search.toLocaleLowerCase().includes(search);
+            });
+        });
+        document.getElementById('category-song-select-visible').addEventListener('click', function () {
+            setVisibleSelection(true);
+        });
+        document.getElementById('category-song-deselect-visible').addEventListener('click', function () {
+            setVisibleSelection(false);
+        });
+    }
+
     const autoscroll = document.getElementById('song-autoscroll');
     if (autoscroll) {
         const toggle = document.getElementById('autoscroll-toggle');

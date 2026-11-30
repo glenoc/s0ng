@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Song;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -40,8 +41,36 @@ class CategoryController extends Controller
             ->when(!$showInactive, fn ($query) => $query->visibleByCategories())
             ->orderBy('songs.name')
             ->get();
+        $assignableSongs = collect();
+        $assignedSongIds = [];
+        if (Auth::user() !== null && Auth::user()->canManageSongs()) {
+            $assignableSongs = Song::query()
+                ->with('artist:id,name')
+                ->orderBy('songs.name')
+                ->get(['songs.id', 'songs.artist_id', 'songs.name']);
+            $assignedSongIds = $category->songs()->pluck('songs.id')->all();
+        }
 
-        return view('categories.show', ['category' => $category, 'songs' => $songs]);
+        return view('categories.show', [
+            'category' => $category,
+            'songs' => $songs,
+            'assignableSongs' => $assignableSongs,
+            'assignedSongIds' => $assignedSongIds,
+        ]);
+    }
+
+    public function updateSongs(Request $request, Category $category)
+    {
+        $validated = $request->validate([
+            'song_ids' => ['sometimes', 'array'],
+            'song_ids.*' => ['integer', 'distinct', 'exists:songs,id'],
+        ]);
+
+        $category->songs()->sync($validated['song_ids'] ?? []);
+
+        return redirect()
+            ->route('categories.show', $category)
+            ->with('status', __('ui.category_songs_updated'));
     }
 
     public function manageIndex()
