@@ -9,6 +9,7 @@ use App\Models\Song;
 use App\Models\Artist;
 use App\Models\User;
 use App\Http\Controllers\SongStartController;
+use App\Http\Controllers\CategoryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -52,6 +53,20 @@ Route::name('song-starts.poll')->get('song-starts', [SongStartController::class,
 Route::name('song-starts.store')->post('song/{song}/start', [SongStartController::class, 'store'])->middleware('auth');
 
 Route::resource('artist', ArtistController::class);
+
+Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
+Route::get('categories/{category}', [CategoryController::class, 'show'])->name('categories.show');
+Route::prefix('admin/categories')->name('admin.categories.')->middleware(['auth', 'can:manage-songs'])->group(function () {
+    Route::get('/', [CategoryController::class, 'manageIndex'])->name('index');
+    Route::get('create', [CategoryController::class, 'create'])->name('create');
+    Route::post('/', [CategoryController::class, 'store'])->name('store');
+    Route::get('{category}/edit', [CategoryController::class, 'edit'])->name('edit');
+    Route::put('{category}', [CategoryController::class, 'update'])->name('update');
+    Route::delete('{category}', [CategoryController::class, 'destroy'])
+        ->middleware('can:isSuperAdmin')->name('destroy');
+    Route::post('toggle-seasonal-visibility', [CategoryController::class, 'toggleSeasonalVisibility'])
+        ->name('toggle-seasonal-visibility');
+});
 
 Route::resource('users', UserController::class);
 Route::put('profile/chords', [UserController::class, 'updateChords'])->name('profile.chords.update')->middleware('auth');

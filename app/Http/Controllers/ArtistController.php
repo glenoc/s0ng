@@ -22,7 +22,10 @@ class ArtistController extends Controller
     */
     public function index()
     {
-        $songs = fn ($query) => $query->when(Auth::guest(), fn ($query) => $query->visibleToGuests());
+        $showInactiveCategories = $this->showInactiveCategories();
+        $songs = fn ($query) => $query
+            ->when(Auth::guest(), fn ($query) => $query->visibleToGuests())
+            ->when(!$showInactiveCategories, fn ($query) => $query->visibleByCategories());
         $artists = Artist::whereHas('songs', $songs)->withCount(['songs' => $songs])->orderBy('name')->get();
         return view('artists.index', ['artists' => $artists]);
     }
@@ -63,8 +66,14 @@ class ArtistController extends Controller
         */
     public function show(Artist $artist)
     {
-        //
-        $artist->load(['songs' => fn ($query) => $query->when(Auth::guest(), fn ($query) => $query->visibleToGuests())]);
+        $showInactiveCategories = $this->showInactiveCategories();
+        $artist->load(['songs' => fn ($query) => $query
+            ->when(Auth::guest(), fn ($query) => $query->visibleToGuests())
+            ->when(!$showInactiveCategories, fn ($query) => $query->visibleByCategories())
+            ->with(['categories' => fn ($query) => $query->when(
+                !$showInactiveCategories,
+                fn ($query) => $query->visibleOn(now()->toDateString())
+            )])]);
         return view('artists.show', ['artist' => $artist]);
     }
 
@@ -108,5 +117,14 @@ class ArtistController extends Controller
         $artist->delete();
 
         return redirect(route('artist.index'));
+    }
+
+    private function showInactiveCategories(): bool
+    {
+        $user = Auth::user();
+
+        return $user !== null
+            && $user->canManageSongs()
+            && (bool) session('show_inactive_categories', false);
     }
 }

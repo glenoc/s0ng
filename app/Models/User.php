@@ -51,7 +51,7 @@ class User extends Authenticatable
 
     public function isSuperAdmin(): bool
     {
-        return $this->isSuperAdmin == 1;
+        return ($this->attributes['isSuperAdmin'] ?? null) == 1;
     }
 
     public function canManageUsers(): bool
