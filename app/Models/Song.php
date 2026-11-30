@@ -27,8 +27,13 @@ class Song extends Model
     {
         return array_map(function ($line) {
             $isChord = str_ends_with($line, '_');
+            $text = $isChord ? rtrim($line, '_') : $line;
 
-            return (object) ['isChord' => $isChord, 'text' => $isChord ? rtrim($line, '_') : $line];
+            return (object) [
+                'isChord' => $isChord,
+                'isCapo' => preg_match('/^\s*capo\b/i', $text) === 1,
+                'text' => $text,
+            ];
         }, preg_split("/\r\n|\n|\r/", $this->text));
     }
 
