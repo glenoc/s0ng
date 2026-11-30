@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Song extends Model
 {
@@ -21,6 +22,26 @@ class Song extends Model
 
     public function artist(){
         return $this->belongsTo(Artist::class);
+    }
+
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class);
+    }
+
+    public function scopeVisibleByCategories(Builder $query): void
+    {
+        $today = now()->toDateString();
+        $query->where(function (Builder $query) use ($today) {
+            $query->whereDoesntHave('categories')
+                ->orWhereHas('categories', fn (Builder $categories) => $categories->visibleOn($today));
+        });
+    }
+
+    public function isVisibleByCategories(): bool
+    {
+        return !$this->categories()->exists()
+            || $this->categories()->visibleOn(now()->toDateString())->exists();
     }
 
     public function lines(): array

@@ -46,6 +46,9 @@
                         <li class="nav-item">
                             <a @class(['nav-link', 'active' => request()->routeIs('artist.*')]) href="{{ route('artist.index') }}">{{ __('ui.artists') }}</a>
                         </li>
+                        <li class="nav-item">
+                            <a @class(['nav-link', 'active' => request()->routeIs('categories.*')]) href="{{ route('categories.index') }}">{{ __('ui.categories') }}</a>
+                        </li>
                         @can('isSuperAdmin')
                             <li id="notation-review-nav" class="nav-item" hidden
                                 data-url="{{ route('admin.song-notation.data') }}"
@@ -75,6 +78,14 @@
                             </svg>
                             {{ __('ui.share') }}
                         </button>
+                        @can('manage-songs')
+                            <form method="POST" action="{{ route('admin.categories.toggle-seasonal-visibility') }}">
+                                @csrf
+                                <button class="btn song-auth-button" type="submit">
+                                    {{ session('show_inactive_categories') ? __('ui.hide_inactive_categories') : __('ui.show_inactive_categories') }}
+                                </button>
+                            </form>
+                        @endcan
                         @auth
                             @can('manage-users')
                                 <a class="btn song-auth-button" href="{{ route('users.index') }}">{{ __('ui.users') }}</a>

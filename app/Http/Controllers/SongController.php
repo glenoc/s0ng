@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Artist;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use App\Models\Song;
 use Illuminate\Support\Facades\Auth;
@@ -18,7 +19,16 @@ class SongController extends Controller
     }
     //
     public function index(){
-        $songs = Song::with('artist')->when(Auth::guest(), fn ($query) => $query->visibleToGuests())->orderBy('name')->get();
+        $showInactiveCategories = $this->showInactiveCategories();
+        $categories = fn ($query) => $query->when(
+            !$showInactiveCategories,
+            fn ($query) => $query->visibleOn(now()->toDateString())
+        );
+        $songs = Song::with(['artist', 'categories' => $categories])
+            ->when(Auth::guest(), fn ($query) => $query->visibleToGuests())
+            ->when(!$showInactiveCategories, fn ($query) => $query->visibleByCategories())
+            ->orderBy('name')
+            ->get();
         return view('song.index', ['songs' => $songs]);
     }
 
@@ -47,8 +57,17 @@ class SongController extends Controller
 
     public function search(Request $request){
         $request->validate(['search' => 'required|string|max:80']);
-        $songs = Song::with('artist')->when(Auth::guest(), fn ($query) => $query->visibleToGuests())
-            ->where('name', 'like', '%'.$request->search.'%')->orderBy('name')->get();
+        $showInactiveCategories = $this->showInactiveCategories();
+        $categories = fn ($query) => $query->when(
+            !$showInactiveCategories,
+            fn ($query) => $query->visibleOn(now()->toDateString())
+        );
+        $songs = Song::with(['artist', 'categories' => $categories])
+            ->when(Auth::guest(), fn ($query) => $query->visibleToGuests())
+            ->when(!$showInactiveCategories, fn ($query) => $query->visibleByCategories())
+            ->where('name', 'like', '%'.$request->search.'%')
+            ->orderBy('name')
+            ->get();
         return view('song.search', ['songs' => $songs, 'search' => $request->search]);
     }
 
@@ -60,7 +79,8 @@ class SongController extends Controller
         public function create()
         {
             $artists = Artist::get(['id', 'name']);
-            return view('song.create', ['artists' => $artists]);
+            $categories = Category::orderBy('name')->get();
+            return view('song.create', ['artists' => $artists, 'categories' => $categories]);
         }
 
         /**
@@ -75,6 +95,8 @@ class SongController extends Controller
                 'artist' => 'required|max:255',
                 'text' => 'required',
                 'hidden_from_guests' => 'sometimes|boolean',
+                'category_ids' => 'sometimes|array',
+                'category_ids.*' => 'integer|distinct|exists:categories,id',
             ]);
 
             $artist = Artist::where('name', $request->artist)->first();
@@ -90,6 +112,7 @@ class SongController extends Controller
             $song->hidden_from_guests = $validated['hidden_from_guests'] ?? false;
             $song->artist()->associate($artist);
             $song->save();
+            $song->categories()->sync($validated['category_ids'] ?? []);
 
             return redirect(route('song.index'));
         }
@@ -103,7 +126,16 @@ class SongController extends Controller
         public function show(Song $song)
         {
             abort_if(Auth::guest() && $song->hidden_from_guests, 404);
-            $song->load('artist');
+            $showInactiveCategories = $this->showInactiveCategories();
+            abort_if(!$showInactiveCategories && !$song->isVisibleByCategories(), 404);
+
+            $song->load([
+                'artist',
+                'categories' => fn ($query) => $query->when(
+                    !$showInactiveCategories,
+                    fn ($query) => $query->visibleOn(now()->toDateString())
+                ),
+            ]);
 
             $lines = $song->lines();
 
@@ -157,8 +189,13 @@ class SongController extends Controller
         public function edit(Song $song)
         {
             $artists = Artist::get(['id', 'name']);
+            $categories = Category::orderBy('name')->get();
 
-            return view('song.edit', ['song' => $song->load('artist'), 'artists' => $artists]);
+            return view('song.edit', [
+                'song' => $song->load(['artist', 'categories']),
+                'artists' => $artists,
+                'categories' => $categories,
+            ]);
         }
 
         /**
@@ -175,6 +212,8 @@ class SongController extends Controller
                 'artist' => 'required|max:255',
                 'text' => 'required',
                 'hidden_from_guests' => 'sometimes|boolean',
+                'category_ids' => 'sometimes|array',
+                'category_ids.*' => 'integer|distinct|exists:categories,id',
             ]);
 
             $artist = Artist::where('name', $request->artist)->first();
@@ -189,6 +228,7 @@ class SongController extends Controller
             $song->hidden_from_guests = $validated['hidden_from_guests'] ?? $song->hidden_from_guests;
             $song->artist()->associate($artist);
             $song->save();
+            $song->categories()->sync($validated['category_ids'] ?? []);
 
             return redirect(route('song.index'));
         }
@@ -204,5 +244,14 @@ class SongController extends Controller
             $song->delete();
 
             return redirect(route('song.index'));
+        }
+
+        private function showInactiveCategories(): bool
+        {
+            $user = Auth::user();
+
+            return $user !== null
+                && $user->canManageSongs()
+                && (bool) session('show_inactive_categories', false);
         }
 }
