@@ -16,6 +16,8 @@
         .print-lines { font: 15px/1.15 monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
         .print-line { display: block; }
         .print-chord { font-weight: bold; }
+        .print-columns { display: flex; align-items: flex-start; gap: 8mm; }
+        .print-column { width: calc(50% - 4mm); min-width: 0; }
         @media screen {
             .print-song { padding: 10mm; width: 210mm; }
         }
@@ -39,33 +41,92 @@
             <article class="print-song">
                 <h1>{{ $song->name }}</h1>
                 <h2>{{ $song->artist->name ?? '' }}</h2>
-                <div class="print-lines">@foreach ($song->lines() as $line)<span @class(['print-line', 'print-chord' => $line->isChord])>{{ $line->text }}&#8203;</span>@endforeach</div>
+                <div class="print-lines">@foreach ($song->lines() as $line)<span @class(['print-line', 'print-chord' => $line->isChord]) data-blank="{{ trim($line->text) === '' ? 'true' : 'false' }}">{{ $line->text }}&#8203;</span>@endforeach</div>
             </article>
         @endforeach
     </main>
     <script>
+        const printSongs = Array.from(document.querySelectorAll('.print-song')).map(function (song) {
+            const lines = song.querySelector('.print-lines');
+            return { song, lines, originalLines: Array.from(lines.children) };
+        });
+
         function fitSongs() {
             const pageHeight = 277 * 96 / 25.4 - 2;
-            document.querySelectorAll('.print-song').forEach(function (song) {
-                const lines = song.querySelector('.print-lines');
+            printSongs.forEach(function (printSong) {
+                const { song, lines, originalLines } = printSong;
                 const style = window.getComputedStyle(song);
                 const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-                lines.style.whiteSpace = 'pre';
+
+                function fitsSingleColumn(size) {
+                    lines.style.fontSize = size + 'px';
+                    return song.scrollHeight - padding <= pageHeight;
+                }
+
+                lines.replaceChildren(...originalLines);
+                lines.classList.remove('print-columns');
+                if (fitsSingleColumn(9)) {
+                    let min = 9;
+                    let max = 15;
+                    for (let i = 0; i < 7; i += 1) {
+                        const size = (min + max) / 2;
+                        if (fitsSingleColumn(size)) {
+                            min = size;
+                        } else {
+                            max = size;
+                        }
+                    }
+                    lines.style.fontSize = min + 'px';
+                    return;
+                }
+
+                const gaps = originalLines
+                    .map((line, index) => line.dataset.blank === 'true' ? index : -1)
+                    .filter(index => index > 0 && index < originalLines.length - 1);
+                if (!gaps.length) {
+                    lines.style.fontSize = '9px';
+                    return;
+                }
+
+                lines.classList.add('print-columns');
+                const left = document.createElement('div');
+                const right = document.createElement('div');
+                left.className = 'print-column';
+                right.className = 'print-column';
+                lines.replaceChildren(left, right);
+
+                function setColumns(gap) {
+                    left.replaceChildren(...originalLines.slice(0, gap));
+                    right.replaceChildren(...originalLines.slice(gap + 1));
+                }
+
+                function fitColumns(size) {
+                    lines.style.fontSize = size + 'px';
+                    let bestGap = gaps[0];
+                    let bestHeight = Infinity;
+                    gaps.forEach(function (gap) {
+                        setColumns(gap);
+                        const height = Math.max(left.scrollHeight, right.scrollHeight);
+                        if (height < bestHeight) {
+                            bestHeight = height;
+                            bestGap = gap;
+                        }
+                    });
+                    setColumns(bestGap);
+                    return song.scrollHeight - padding <= pageHeight;
+                }
+
                 let min = 9;
                 let max = 15;
                 for (let i = 0; i < 7; i += 1) {
                     const size = (min + max) / 2;
-                    lines.style.fontSize = size + 'px';
-                    if (song.scrollHeight - padding <= pageHeight && lines.scrollWidth <= lines.clientWidth) {
+                    if (fitColumns(size)) {
                         min = size;
                     } else {
                         max = size;
                     }
                 }
-                lines.style.fontSize = min + 'px';
-                if (lines.scrollWidth > lines.clientWidth) {
-                    lines.style.whiteSpace = 'pre-wrap';
-                }
+                fitColumns(min);
             });
         }
         fitSongs();
