@@ -47,6 +47,7 @@ class User extends Authenticatable
         'can_manage_users' => 'boolean',
         'can_manage_songs' => 'boolean',
         'can_transpose_songs' => 'boolean',
+        'show_category_badges' => 'boolean',
     ];
 
     public function isSuperAdmin(): bool

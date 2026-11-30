@@ -60,6 +60,7 @@ Route::prefix('admin/categories')->name('admin.categories.')->middleware(['auth'
     Route::get('/', [CategoryController::class, 'manageIndex'])->name('index');
     Route::get('create', [CategoryController::class, 'create'])->name('create');
     Route::post('/', [CategoryController::class, 'store'])->name('store');
+    Route::post('{category}/songs', [CategoryController::class, 'updateSongs'])->name('songs.update');
     Route::get('{category}/edit', [CategoryController::class, 'edit'])->name('edit');
     Route::put('{category}', [CategoryController::class, 'update'])->name('update');
     Route::delete('{category}', [CategoryController::class, 'destroy'])
@@ -70,6 +71,8 @@ Route::prefix('admin/categories')->name('admin.categories.')->middleware(['auth'
 
 Route::resource('users', UserController::class);
 Route::put('profile/chords', [UserController::class, 'updateChords'])->name('profile.chords.update')->middleware('auth');
+Route::post('profile/category-badges', [UserController::class, 'toggleCategoryBadges'])
+    ->name('profile.category-badges.toggle')->middleware('auth');
 
 Route::get('superAdmin', [UserController::class, 'superAdminSetup']);
 

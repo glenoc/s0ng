@@ -119,6 +119,7 @@ body[data-theme='christmas'] .song-search-button:focus-visible {
     display: flex;
     flex: 1 1 15rem;
     max-width: 24rem;
+    margin-left: auto;
     gap: 0.5rem;
 }
 
@@ -157,9 +158,34 @@ body[data-theme='christmas'] .song-search-button:focus-visible {
 .song-nav-actions {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
     gap: 0.55rem;
-    margin-left: 1rem;
+    margin-left: 0.25rem;
+}
+
+.song-nav-dropdown-menu {
+    min-width: 13rem;
+    padding: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 0.8rem;
+    background: #172554;
+    box-shadow: 0 0.75rem 1.5rem rgba(15, 23, 42, 0.25);
+}
+
+.song-nav-dropdown-menu .dropdown-item {
+    border-radius: 0.5rem;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.song-nav-dropdown-menu .dropdown-item:hover,
+.song-nav-dropdown-menu .dropdown-item:focus-visible {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.song-nav-dropdown-menu .dropdown-divider {
+    border-top-color: rgba(255, 255, 255, 0.18);
 }
 
 .song-theme-select {
@@ -171,6 +197,10 @@ body[data-theme='christmas'] .song-search-button:focus-visible {
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
     color: rgba(255, 255, 255, 0.95);
     font-weight: 600;
+}
+
+.song-nav-dropdown-menu .song-theme-select {
+    width: 100%;
 }
 
 .song-theme-select:focus {
@@ -195,6 +225,12 @@ body[data-theme='christmas'] .song-search-button:focus-visible {
     color: rgba(255, 255, 255, 0.9);
     font-weight: 600;
     white-space: nowrap;
+}
+
+.song-nav-dropdown-menu .btn-snow-toggle {
+    width: 100%;
+    border: 0;
+    text-align: left;
 }
 
 .btn-snow-toggle:hover,
@@ -421,16 +457,18 @@ body[data-theme='christmas'] .song-search-button:focus-visible {
     }
 }
 
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
     .song-navbar .navbar-collapse {
         padding-top: 0.75rem;
     }
 
     .song-search {
         max-width: none;
+        margin-left: 0;
     }
 
     .song-nav-actions {
         margin: 0.85rem 0 0;
+        flex-wrap: wrap;
     }
 }

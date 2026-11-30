@@ -150,6 +150,15 @@ class UserController extends Controller
         return redirect()->route('users.edit', $request->user())->with('chords_saved', true);
     }
 
+    public function toggleCategoryBadges(Request $request)
+    {
+        $user = $request->user();
+        $user->show_category_badges = !$user->show_category_badges;
+        $user->save();
+
+        return redirect()->back();
+    }
+
     public function destroy(User $user)
     {
         if (Auth::user() != $user) {
