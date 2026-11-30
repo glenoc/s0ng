@@ -41,19 +41,19 @@ class CategoryController extends Controller
             ->when(!$showInactive, fn ($query) => $query->visibleByCategories())
             ->orderBy('songs.name')
             ->get();
-        $assignableSongs = collect();
-        $assignedSongIds = [];
-        if (Auth::user() !== null && Auth::user()->canManageSongs()) {
-            $assignableSongs = Song::query()
-                ->with('artist:id,name')
-                ->orderBy('songs.name')
-                ->get(['songs.id', 'songs.artist_id', 'songs.name']);
-            $assignedSongIds = $category->songs()->pluck('songs.id')->all();
-        }
+        return view('categories.show', ['category' => $category, 'songs' => $songs]);
+    }
 
-        return view('categories.show', [
+    public function manageSongs(Category $category)
+    {
+        $assignableSongs = Song::query()
+            ->with('artist:id,name')
+            ->orderBy('songs.name')
+            ->get(['songs.id', 'songs.artist_id', 'songs.name']);
+        $assignedSongIds = $category->songs()->pluck('songs.id')->all();
+
+        return view('categories.songs', [
             'category' => $category,
-            'songs' => $songs,
             'assignableSongs' => $assignableSongs,
             'assignedSongIds' => $assignedSongIds,
         ]);
@@ -69,7 +69,7 @@ class CategoryController extends Controller
         $category->songs()->sync($validated['song_ids'] ?? []);
 
         return redirect()
-            ->route('categories.show', $category)
+            ->route('admin.categories.songs', $category)
             ->with('status', __('ui.category_songs_updated'));
     }
 

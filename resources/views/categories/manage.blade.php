@@ -20,6 +20,7 @@
                         </small>
                     </span>
                     <div class="d-flex gap-2">
+                        <a class="btn btn-outline-primary" href="{{ route('admin.categories.songs', $category) }}">{{ __('ui.manage_category_songs') }}</a>
                         <a class="btn btn-outline-secondary" href="{{ route('admin.categories.edit', $category) }}">{{ __('ui.edit') }}</a>
                         @can('isSuperAdmin')
                             <form method="POST" action="{{ route('admin.categories.destroy', $category) }}">
